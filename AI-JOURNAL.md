@@ -1,139 +1,138 @@
 # AI Working Journal — Expense Tracker
 
-This journal describes the AI-assisted development approach for the Expense Tracker practice project. It is not a record of the separate insurance claims assessment. Prompt examples below are reconstructed summaries, not verbatim transcripts. Confirm the skills used, decisions made and test outcomes against the actual development logs before submission.
+This journal records how I used Codex to build and improve the expense tracker, including specification-driven development, agent orchestration, Superpowers skills, engineering decisions, and local verification. The application uses Spring Boot, Angular, PostgreSQL, Kafka, Bun and Docker Compose. Python is used for lightweight verification and operations scripts.
 
-## Entry 01 — Specification and requirements documentation
+## 1. Specification-driven development
 
-**Prompt / objective (summary):** Document the project specification to establish a clear reference for AI-assisted development.
+I documented the project specification before implementation to establish a shared reference for functional requirements, business logic, technology choices and architecture. I used the specification to guide AI planning and implementation, rather than relying on disconnected prompts. The improvement requirements in `redo.md` and the UI guide in `docs/ui.md` also helped communicate changes consistently.
 
-**Approach:** I documented the project specification, including functional requirements, business logic, technology choices and the intended architecture. The specification serves as a reference for planning implementation and coordinating the backend, frontend, database and testing agents.
+I set the technical direction: Spring Boot for REST APIs, Angular with Bun for the frontend, PostgreSQL for persistence, Kafka for budget alerts and Docker Compose for local development. I reviewed implementation changes and adjusted the documentation when requirements or decisions changed.
 
-**Decision and reasoning:** Use a specification-driven approach rather than relying solely on individual prompts. A shared specification helps keep agents aligned with the project scope, reduces inconsistent assumptions, and provides a basis for reviewing implementation and test coverage.
+## 2. Agent orchestration and AI skills
 
-**Human review:** Review AI-generated changes against the documented requirements and update the specification when an implementation decision changes. Record actual deviations and their reasoning as development progresses.
-
-## Entry 02 — Project planning and technology selection
-
-**Prompt / objective:** Design a full-stack expense tracker using Spring Boot and Angular, with local containerized infrastructure.
-
-**Accepted:** A monorepo with a Spring Boot backend, Angular frontend, PostgreSQL, Flyway, Kafka and Docker Compose. Use REST for user-facing operations and asynchronous messaging for budget alerts.
-
-**Decision and reasoning:** Keep the application in a modular monolith rather than introducing multiple independently deployed backend services. This reduces operational complexity while allowing business features to be separated. Use Bun for frontend dependency installation and builds, and Maven for the Java backend.
-
-**Result:** The project README documents the selected stack and local startup commands. Confirm the implemented architecture against the source code.
-
-## Entry 03 — Agent orchestration
-
-**Prompt / objective (summary):** Use an orchestrator to coordinate specialized AI agents across backend, frontend, database and testing tasks.
-
-**Approach reported:** Agent orchestration was used to divide work into focused responsibilities. The following describes the intended responsibilities; exact agent names and execution details should be checked against session logs.
+I used Codex as an AI coding partner and an agent orchestration approach to divide development and verification into separate areas. The orchestrator coordinates the work against the documented specification, consolidates findings and identifies integration issues. I retain responsibility for architectural decisions and reviewing the resulting changes.
 
 | Agent responsibility | Scope |
 | --- | --- |
-| Orchestrator | Break down tasks, coordinate dependencies and consolidate findings |
-| Backend | REST endpoints, business logic, validation, security and Kafka integration |
-| Frontend | Angular components, forms, API integration and user-facing behavior |
-| Database | PostgreSQL schema, Flyway migrations, relationships and data integrity |
-| Testing | Check individual layers and end-to-end integration; report failures for correction |
+| Backend agent | Review Spring Boot services, REST contracts, authentication, validation and business logic; run backend tests. |
+| Frontend agent | Review Angular components, API integration, responsive layouts and Playwright browser journeys. |
+| Database agent | Review PostgreSQL constraints, Flyway migrations, data integrity, backups and restoration. |
+| Integration/testing agent | Check Docker service readiness, API journeys, Kafka alert delivery and interactions between layers. |
 
-**Reasoning:** Separating responsibilities helps keep context focused and enables independent review. Cross-layer changes still need coordination, especially API contracts, schema changes and authentication.
+The workflow uses specialized agents to focus on different areas rather than treating a single AI-generated implementation as evidence of correctness. Findings are used to guide fixes and rerun relevant checks.
 
-**Verification:** Confirm actual agent outputs and any changes accepted or rejected from the development logs. Agent completion alone is not evidence that a test passed.
+### Superpowers skills
 
-## Entry 04 — AI skills and development workflow
+I used Superpowers to support a structured AI-assisted development workflow. Relevant skill areas include the following (individual skill invocations should be checked against the actual Codex session history):
 
-**Prompt / objective (summary):** Apply structured AI development skills, including Superpowers, to plan implementation and review changes rather than generating the entire application in one step.
-
-**Skills to record if actually used:**
-
-| Skill / practice | Purpose |
+| Skill | Purpose in the workflow |
 | --- | --- |
-| Superpowers — brainstorming | Clarify requirements and compare implementation approaches |
-| Superpowers — writing plans | Break features into actionable tasks |
-| Superpowers — subagent-driven development | Delegate implementation and review to focused agents |
-| Superpowers — dispatching parallel agents | Coordinate independent tasks where dependencies permit |
-| Superpowers — test-driven development | Define expected behavior and use tests to guide implementation |
-| Superpowers — systematic debugging | Investigate root causes before applying fixes |
-| Superpowers — requesting code review | Review correctness, security and maintainability |
-| Superpowers — verification before completion | Require fresh evidence before claiming work is complete |
+| Brainstorming | Explore requirements, architecture and trade-offs before implementation. |
+| Writing plans | Convert the specification into manageable implementation and verification tasks. |
+| Dispatching parallel agents | Delegate independent backend, frontend and database checks. |
+| Subagent-driven development | Assign focused tasks and review the resulting changes. |
+| Test-driven development | Support test-first implementation where appropriate. |
+| Systematic debugging | Investigate failures using logs, API responses and browser evidence. |
+| Requesting code review | Identify defects and inconsistencies before accepting changes. |
+| Verification before completion | Require actual test or command output before claiming success. |
 
-**Reasoning:** A structured workflow helps reduce uncontrolled code generation, encourages small changes and makes AI recommendations easier to review.
+I also consulted the Visualize skill when interpreting the supplied UI references. The Angular interface itself was implemented in code.
 
-**Verification:** Retain only the skills actually invoked. Add concrete examples of their outputs and decisions from the session history.
+## 3. Tools and their roles
 
-## Entry 05 — Backend and database
+| Tool | How it was used |
+| --- | --- |
+| Codex | Code, documentation, troubleshooting, agent coordination and local verification. |
+| Superpowers | Structured planning, development and verification workflow. |
+| Visualize skill | Interpretation of two UI reference images. |
+| Git | Local change and whitespace checks; commits and push pending at the time of the recorded checks. |
+| Bash, `dev.sh`, `curl`, `wget`, `pg_isready` | Local operations and readiness checks. |
+| Docker and Docker Compose | Build and run four services with health checks and a persistent database volume. |
+| PostgreSQL 18, `psql`, `pg_dump`, `pg_restore` | Persistence, constraint inspection, backup and restoration checks. |
+| Java 25, Spring Boot 4.2, Maven wrapper | REST backend implementation and testing. |
+| Spring Security and JWT | Authentication and protection of user data. |
+| Spring Data JPA and Hibernate | Entity mapping and queries. |
+| Flyway | Versioned database migrations, including the V2 alert outbox. |
+| Kafka 4.4 | Budget recalculation events. |
+| Angular 22, TypeScript 6, Tailwind CSS 4 | Frontend screens, forms, routing and styles. |
+| Bun 1.4 | Frontend dependencies, builds and browser-test scripts. |
+| Node.js 26, npm and Nginx | Frontend image build tooling and serving/proxying the compiled app. |
+| Python 3 standard library | API journey, OpenAPI and link checks, backup and restore scripts. |
+| springdoc OpenAPI and Swagger UI | API contract and interactive documentation. |
+| JUnit, MockMvc and Mockito | Backend unit and HTTP-level tests. |
+| Playwright and Chromium | Desktop and mobile browser journeys and screenshots. |
+| GitHub Actions | Configured backend, frontend and packaged integration checks; remote execution not yet verified. |
+| Cloudflare Tunnel | Temporary local preview of the expense tracker; permanent hostname not configured. |
 
-**Prompt / objective (summary):** Implement account authentication, expense tracking by category, monthly budgets and dashboard summaries using Spring Boot and PostgreSQL.
+## 4. Development journal — 2026-11-28
 
-**Accepted:** Spring Security and JWT for protected user data, Spring Data JPA for persistence, and Flyway for versioned database migrations.
+### Local setup and first checks
 
-**Review considerations:** Verify user ownership of expenses and budgets, request validation, monetary precision, and consistency of entity mappings with migrations. These are review criteria, not claims that specific defects were found or fixed.
+**Goal:** Get the full stack running and understand each service.
 
-**Reasoning:** Versioned migrations make database setup reproducible. Authorization must be enforced on the backend rather than relying on frontend route protection alone.
+- Docker Compose started PostgreSQL, Kafka, the backend and frontend. Flyway created the tables automatically.
+- The first `psql` attempt occurred while PostgreSQL was starting. Running `docker compose up -d --wait postgres` completed the health check, and `SELECT 1` succeeded.
+- A second Spring process could not bind to port 8080. The packaged backend uses host port `18081`; the frontend uses `14200`.
+- The backend root returned 404 or 401 because it is an API, not the application page. The frontend and Swagger URLs are documented in the README.
 
-## Entry 06 — Frontend and API integration
+**Decision:** Use `./dev.sh` for common Compose operations and retain database data in a named Docker volume.
 
-**Prompt / objective (summary):** Develop an Angular interface for registration, expense management, monthly budgets, dashboard and budget alerts.
+### Improvement plan and data safety
 
-**Accepted:** Angular, TypeScript and Tailwind CSS, with Bun for frontend tooling.
+**Prompt summary:** “Do for me all” after listing restructuring, Python checks, database design, Docker, API and documentation requirements in `redo.md`.
 
-**Review considerations:** Check API request and response contracts, authentication handling, loading states, form validation and error messages. Verify that the frontend uses the intended backend URL.
+**Accepted:** Codex saved a PostgreSQL custom dump under the Git-ignored `backups/` directory before migration and checked both fresh and restored databases. Flyway V1 remained unchanged; V2 added `budget_recalculation_outbox`.
 
-**Reasoning:** Keeping API integration and presentation concerns separate makes the frontend easier to maintain and test.
+**Decision and reasoning:** Use a transactional outbox so expense or budget changes and the recalculation request are saved in the same transaction. A scheduled publisher sends pending rows to Kafka and retries failures. Since events can be delivered more than once, notification uniqueness prevents duplicate 80% and 100% alerts. Keep Spring Boot as the API and Python as lightweight verification and backup/restore tooling.
 
-## Entry 07 — Kafka and budget alerts
+**Observed result:** Both fresh and restored databases applied V1 and V2; restored data was retained. A cross-user category reference was rejected by the database. After PostgreSQL restarted, a pending outbox row was published without restarting the test backend.
 
-**Prompt / objective (summary):** Use Kafka to process budget alerts asynchronously when spending changes.
+### API and frontend workflow
 
-**Accepted:** REST for expense and budget operations; Kafka for asynchronous budget-alert processing.
+Codex grouped Angular pages under `features/`, shared API and authentication code under `core/`, and added a shared layout. The backend gained bounded expense and notification pagination, clearer errors, a public database health endpoint, a six-month dashboard trend and budget progress. The OpenAPI contract was saved under `api/` and compared with the running backend.
 
-**Reasoning:** Users should not need to wait for notification processing to complete before receiving a response to an expense operation. Kafka also provides practice with event-driven communication.
+**Verification:** Playwright covered registration, categories, expenses, monthly budgets, dashboard totals, notifications, sign-out and sign-in at desktop and mobile widths. The Python API journey checked user isolation, invalid expense input, duplicate budgets and the 80% alert.
 
-**Review considerations:** Check event publishing relative to database transactions, duplicate event handling and behavior when Kafka is unavailable. Document the actual delivery guarantees and limitations of the implementation rather than assuming exactly-once delivery.
+**Observed result:** Maven passed 6 tests, Angular production build passed, OpenAPI comparison matched 13 paths and 18 operations, and the Python API journey observed the Kafka alert. These are local results, not evidence of remote CI success.
 
-## Entry 08 — Docker and local development
+### Design review and UI changes
 
-**Prompt / objective (summary):** Make the project runnable locally without manually installing and configuring each application service.
+**Prompt summaries:** “Make it like Claude style” using two supplied images, then “so update the UI.”
 
-**Accepted:** Docker Compose for the frontend, backend, PostgreSQL and Kafka; an environment template and `dev.sh` helper script for local development.
+**Decision:** Choose the warm, light application direction rather than the dark promotional design. Document tokens, typography, components and responsive rules in [the UI guide](docs/ui.md). Codex implemented paper-toned surfaces, ink text, terracotta actions, serif headings, calmer cards and compact mobile navigation. Expense rows wrap on narrow screens.
 
-**Reasoning:** A consistent local environment reduces setup friction and makes the project easier to demonstrate. Flyway manages the database schema automatically.
+**Challenge and correction:** A browser test intermittently failed while waiting for a saved budget. Codex updated the UI to display the successful API response immediately and adjusted the test to verify the budget POST response before checking the UI.
 
-**Documented startup commands:**
+**Observed result:** `bun run build` passed, the rebuilt Docker frontend passed its health check, and desktop and mobile journeys passed afterward. The mobile test also checks horizontal overflow. Test accounts from the final runs were removed. Updated screenshots are under `docs/images/`.
 
-```bash
-cp .env.example .env
-./dev.sh rebuild
-./dev.sh status
-./dev.sh check
-```
+### Documentation corrections I requested
 
-The README documents the frontend at `http://localhost:14200` and Swagger UI at `http://localhost:18081/swagger-ui/index.html`.
+I requested a structure inspired by another project, then challenged the copied filenames because they were too similar. Codex renamed the guides to project-specific subjects. I later shortened the filenames and moved scripts from `verification/` to `ver/`. Codex updated README commands, CI paths and links. Since scripts use the Python standard library, `requirements.txt` was unnecessary and removed.
 
-## Entry 09 — Multi-agent testing and verification
+**Observed result:** `python3 ver/validate_docs.py` passed, and `python3 ver/compare_openapi.py` still matched the running backend after the folder rename.
 
-**Prompt / objective (summary):** Coordinate testing across the database, backend and frontend, then consolidate findings and investigate any integration failures.
+## 5. Local checks and results
 
-| Area | Verification scope | Actual result / evidence |
-| --- | --- | --- |
-| Database | PostgreSQL connectivity, Flyway migrations, constraints and persistence | Pending confirmation |
-| Backend | Authentication, expense CRUD, budget calculations, authorization and API responses | Pending confirmation |
-| Frontend | Build, registration/login, expense forms, dashboard and error handling | Pending confirmation |
-| Kafka | Event publishing, consumption and budget alert behavior | Pending confirmation |
-| Integration | Frontend → API → database → budget alert workflow | Pending confirmation |
-| Docker | Container startup, service status and HTTP responses | Pending confirmation |
+| Check | Recorded local result |
+| --- | --- |
+| `(cd backend && ./mvnw --batch-mode verify)` | 6 tests passed |
+| `(cd frontend && bun run build)` | Production build passed after UI changes |
+| `python3 ver/compare_openapi.py` | 13 paths and 18 operations matched |
+| `python3 ver/validate_docs.py` | 33 local links passed in the previous journal update |
+| `python3 ver/exercise_expense_api.py --allow-write --check-alerts` | API journey and 80% Kafka alert passed against a separate test database |
+| `(cd frontend && bun run test:e2e)` | Desktop and mobile Playwright journeys passed against packaged Docker app |
+| `./dev.sh check` | Frontend and backend health endpoints responded |
 
-**Decision and reasoning:** Review each layer independently and verify cross-layer behavior before treating the project as complete. Use actual command output and observed behavior to validate AI-generated changes.
+These results were recorded in the existing development journal; they have not been independently rerun for this documentation revision.
 
-## Entry 10 — Human review and AI overrides
+## 6. Limitations and pending work
 
-Record actual examples of recommendations challenged or overridden. The following fields are intentionally left for confirmation rather than inventing development history.
+- API and browser scripts create test users; use disposable data or clean up only test accounts.
+- Database backups are excluded from Git.
+- Commits and push were pending at the time of the recorded checks. Add actual commit hashes and GitHub Actions results when available.
+- The temporary Cloudflare preview was for this expense tracker practice project. Do not publicly host the separate Chubb assessment application.
+- Confirm individual Superpowers skill invocations and agent execution details against session logs before treating them as an execution record.
 
-- **AI recommendation:** [Actual recommendation]
-- **Accepted / challenged / overridden:** [Actual decision]
-- **Reasoning:** [Why the decision was made]
-- **Verification:** [Test output, observed behavior or commit reference]
+## 7. Reflection
 
-## Final reflection
-
-AI was used as a development assistant and agent orchestration was used to coordinate work across application layers, as reported by the developer. The project documentation identifies the final technology choices and local setup. The developer remains responsible for reviewing generated code, checking integration contracts, and validating application behavior. Add actual test results, specific rejected suggestions, and relevant commit references before treating this journal as a completed record of the development process.
+The main benefit of this AI-assisted approach was combining documented requirements, focused agent responsibilities, structured development skills and observable verification. I used AI to accelerate implementation, but relied on actual database checks, API responses, builds and browser tests to evaluate the result. I also challenged naming and implementation choices where necessary instead of automatically accepting generated output.

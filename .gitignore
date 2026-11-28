@@ -1,1 +1,6 @@
 .env
+backups/
+frontend/playwright-report/
+frontend/test-results/
+__pycache__/
+ops/tunnel.env

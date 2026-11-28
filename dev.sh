@@ -62,7 +62,7 @@ check_http() {
     exit 1
   fi
   wait_for_http "Frontend" "http://127.0.0.1:${FRONTEND_PORT}/"
-  wait_for_http "Backend API docs" "http://127.0.0.1:${BACKEND_PORT}/v3/api-docs"
+  wait_for_http "Backend health" "http://127.0.0.1:${BACKEND_PORT}/health"
 }
 
 case "${1:-help}" in

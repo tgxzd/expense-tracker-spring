@@ -52,3 +52,58 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: bun run build
+
+  integration:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    env:
+      BACKEND_PORT: "18081"
+      FRONTEND_PORT: "14200"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - name: Create CI environment
+        run: |
+          cat > .env <<'EOF'
+          POSTGRES_DB=expense_tracker
+          POSTGRES_USER=expense_app
+          POSTGRES_PASSWORD=ci-only-password
+          APP_JWT_SECRET=ci-only-secret-with-at-least-32-characters
+          APP_KAFKA_ENABLED=true
+          EOF
+      - name: Start packaged app
+        run: docker compose up -d --build --wait
+      - name: Check API contract
+        run: python3 ver/compare_openapi.py --base-url http://127.0.0.1:18081
+      - name: Check documentation links
+        run: python3 ver/validate_docs.py
+      - name: Check API journey
+        run: python3 ver/exercise_expense_api.py --base-url http://127.0.0.1:14200 --allow-write --check-alerts
+      - name: Install browser test dependencies
+        working-directory: frontend
+        run: |
+          bun install --frozen-lockfile
+          bunx playwright install --with-deps chromium
+      - name: Check browser journey
+        working-directory: frontend
+        env:
+          E2E_BASE_URL: http://127.0.0.1:14200
+        run: bun run test:e2e
+      - name: Upload browser test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: frontend/test-results/
+          if-no-files-found: ignore
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=100
+      - name: Stop CI stack
+        if: always()
+        run: docker compose down -v

@@ -15,7 +15,7 @@ spring:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
     consumer:
-      group-id: expense-tracker
+      group-id: ${KAFKA_CONSUMER_GROUP_ID:expense-tracker}
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
@@ -25,6 +25,7 @@ app:
     secret: ${APP_JWT_SECRET}
   kafka:
     enabled: ${APP_KAFKA_ENABLED:false}
+    topic: ${APP_KAFKA_TOPIC:expense-changed}
 
 logging:
   level:

@@ -2,10 +2,10 @@ package com.expensetracker.expense;
 
 import com.expensetracker.category.Category;
 import com.expensetracker.category.CategoryRepository;
+import com.expensetracker.notification.BudgetEventOutbox;
 import com.expensetracker.user.User;
 import com.expensetracker.user.UserRepository;
 import java.time.LocalDate;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,14 +16,14 @@ public class ExpenseService {
     private final ExpenseRepository expenses;
     private final CategoryRepository categories;
     private final UserRepository users;
-    private final ApplicationEventPublisher events;
+    private final BudgetEventOutbox outbox;
 
     ExpenseService(ExpenseRepository expenses, CategoryRepository categories, UserRepository users,
-                   ApplicationEventPublisher events) {
+                   BudgetEventOutbox outbox) {
         this.expenses = expenses;
         this.categories = categories;
         this.users = users;
-        this.events = events;
+        this.outbox = outbox;
     }
 
     @Transactional
@@ -66,6 +66,6 @@ public class ExpenseService {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid category"));
     }
     private void changed(Long userId, LocalDate date) {
-        events.publishEvent(new ExpenseChanged(userId, date.withDayOfMonth(1)));
+        outbox.enqueue(userId, date);
     }
 }

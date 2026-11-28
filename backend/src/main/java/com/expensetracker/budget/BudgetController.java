@@ -3,7 +3,7 @@ package com.expensetracker.budget;
 import com.expensetracker.category.Category;
 import com.expensetracker.category.CategoryRepository;
 import com.expensetracker.common.CurrentUser;
-import com.expensetracker.expense.ExpenseChanged;
+import com.expensetracker.notification.BudgetEventOutbox;
 import com.expensetracker.expense.ExpenseRepository;
 import com.expensetracker.notification.NotificationRepository;
 import com.expensetracker.user.User;
@@ -17,8 +17,9 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,26 +28,28 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/v1/budgets")
+@SecurityRequirement(name = "bearerAuth")
 public class BudgetController {
     private final BudgetRepository budgets;
     private final ExpenseRepository expenses;
     private final CategoryRepository categories;
     private final UserRepository users;
     private final NotificationRepository notifications;
-    private final ApplicationEventPublisher events;
+    private final BudgetEventOutbox outbox;
 
     BudgetController(BudgetRepository budgets, ExpenseRepository expenses, CategoryRepository categories,
-                     UserRepository users, NotificationRepository notifications, ApplicationEventPublisher events) {
+                     UserRepository users, NotificationRepository notifications, BudgetEventOutbox outbox) {
         this.budgets = budgets;
         this.expenses = expenses;
         this.categories = categories;
         this.users = users;
         this.notifications = notifications;
-        this.events = events;
+        this.outbox = outbox;
     }
 
-    public record BudgetRequest(Long categoryId, @NotNull LocalDate month,
-                                @NotNull @DecimalMin("0.01") @Digits(integer = 17, fraction = 2) BigDecimal amount) {}
+    public record BudgetRequest(@Schema(example = "1", nullable = true) Long categoryId,
+                                @Schema(example = "2026-11-01") @NotNull LocalDate month,
+                                @Schema(example = "500.00") @NotNull @DecimalMin("0.01") @Digits(integer = 17, fraction = 2) BigDecimal amount) {}
     public record BudgetView(Long id, Long categoryId, String categoryName, LocalDate month,
                              BigDecimal amount, BigDecimal spent, BigDecimal remaining, BigDecimal utilization) {}
 
@@ -67,7 +70,7 @@ public class BudgetController {
         User user = users.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         Budget budget = budgets.save(new Budget(user, ownedCategory(userId, request.categoryId()),
             request.month(), request.amount()));
-        events.publishEvent(new ExpenseChanged(userId, request.month()));
+        outbox.enqueue(userId, request.month());
         return view(userId, budget);
     }
 
@@ -82,12 +85,13 @@ public class BudgetController {
         ensureUnique(userId, request.month(), request.categoryId(), id);
         LocalDate oldMonth = budget.getMonth();
         Long oldCategoryId = budget.getCategory() == null ? null : budget.getCategory().getId();
-        if (!oldMonth.equals(request.month()) || !Objects.equals(oldCategoryId, request.categoryId())) {
+        if (!oldMonth.equals(request.month()) || !Objects.equals(oldCategoryId, request.categoryId())
+                || budget.getAmount().compareTo(request.amount()) != 0) {
             notifications.deleteByBudgetId(id);
         }
         budget.update(ownedCategory(userId, request.categoryId()), request.month(), request.amount());
-        events.publishEvent(new ExpenseChanged(userId, request.month()));
-        if (!oldMonth.equals(request.month())) events.publishEvent(new ExpenseChanged(userId, oldMonth));
+        outbox.enqueue(userId, request.month());
+        if (!oldMonth.equals(request.month())) outbox.enqueue(userId, oldMonth);
         return view(userId, budget);
     }
 

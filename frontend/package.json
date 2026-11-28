@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve --proxy-config src/proxy.conf.json",
     "build": "ng build",
+    "test:e2e": "playwright test",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
@@ -24,6 +25,7 @@
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.1.12",
     "jsdom": "^31.0.0",
     "postcss": "^8.5.3",
