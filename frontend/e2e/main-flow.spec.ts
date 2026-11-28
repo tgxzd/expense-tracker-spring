@@ -16,8 +16,14 @@ test('register, add an expense, set a budget and view the dashboard', async ({ p
 
   await page.getByRole('link', { name: 'Expenses' }).click();
   const expenseForm = page.locator('form');
+  const expenseMonth = await page.evaluate(() => {
+    const today = new Date();
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+  });
+  const expenseDate = `${expenseMonth}-01`;
   await expenseForm.getByLabel('Category').selectOption({ label: 'Food' });
   await expenseForm.getByLabel('Amount (MYR)').fill('42.50');
+  await expenseForm.getByLabel('Date').fill(expenseDate);
   await expenseForm.getByLabel('Description').fill('Browser test lunch');
   await expenseForm.getByRole('button', { name: 'Add expense' }).click();
   await expect(page.getByText('Browser test lunch')).toBeVisible();
@@ -27,7 +33,11 @@ test('register, add an expense, set a budget and view the dashboard', async ({ p
 
   await page.getByRole('link', { name: 'Budgets' }).click();
   const budgetForm = page.locator('form');
+  await budgetForm.getByLabel('Month').fill(expenseMonth);
   await budgetForm.getByLabel('Limit (MYR)').fill('100');
+  await expect(budgetForm.getByLabel('Month')).toHaveValue(expenseMonth);
+  await expect(budgetForm.getByLabel('Limit (MYR)')).toHaveValue('100');
+  expect(await budgetForm.evaluate(form => (form as HTMLFormElement).checkValidity())).toBe(true);
   const [budgetResponse] = await Promise.all([
     page.waitForResponse(response => response.url().endsWith('/api/v1/budgets') && response.request().method() === 'POST'),
     budgetForm.getByRole('button', { name: 'Add budget' }).click(),
