@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { AuthResponse, Budget, Category, Dashboard, Expense, Notification } from './models';
+import { AuthResponse, Budget, Category, Dashboard, Expense, Notification, PageView } from './models';
 
 const base = '/api/v1';
 
@@ -15,7 +15,7 @@ export class Api {
   }
   categories() { return this.http.get<Category[]>(`${base}/categories`); }
   createCategory(name: string) { return this.http.post<Category>(`${base}/categories`, { name }); }
-  expenses(params?: Record<string, string>) { return this.http.get<Expense[]>(`${base}/expenses`, { params }); }
+  expenses(params?: Record<string, string>) { return this.http.get<PageView<Expense>>(`${base}/expenses`, { params }); }
   createExpense(body: { categoryId: number; amount: number; description: string; expenseDate: string }) {
     return this.http.post<Expense>(`${base}/expenses`, body);
   }
@@ -31,6 +31,7 @@ export class Api {
     return this.http.put<Budget>(`${base}/budgets/${id}`, body);
   }
   dashboard(month?: string) { return this.http.get<Dashboard>(`${base}/dashboard`, { params: month ? { month } : {} }); }
-  notifications() { return this.http.get<Notification[]>(`${base}/notifications`); }
+  notifications(page = 0) { return this.http.get<PageView<Notification>>(`${base}/notifications`, { params: { page, size: 20 } }); }
+  unreadNotifications() { return this.http.get<{ count: number }>(`${base}/notifications/unread-count`); }
   markRead(id: number) { return this.http.patch<Notification>(`${base}/notifications/${id}/read`, {}); }
 }

@@ -1,19 +1,21 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Api } from './core/api';
-import { Auth } from './core/auth';
-import { errorMessage } from './core/errors';
+import { Api } from '../../core/api';
+import { Auth } from '../../core/auth';
+import { errorMessage } from '../../core/errors';
 
 @Component({
   imports: [FormsModule],
   template: `
-    <div class="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <p class="text-sm font-semibold uppercase tracking-wider text-emerald-700">Expense Tracker</p>
-        <h1 class="mt-3 text-3xl font-bold">{{ registering() ? 'Create your account' : 'Welcome back' }}</h1>
-        <p class="mt-2 text-slate-500">Track spending and stay on budget in MYR.</p>
-        <form class="mt-7 space-y-4" (ngSubmit)="submit()">
+    <div class="app-shell flex min-h-screen items-center justify-center px-4 py-10">
+      <div class="w-full max-w-[29rem]">
+        <div class="mb-7 flex items-center justify-center gap-3"><span class="brand-mark" aria-hidden="true">E</span><span class="brand-name">Expense Tracker</span></div>
+        <div class="card p-7 sm:p-9">
+        <p class="eyebrow">Personal finance, made clear</p>
+        <h1 class="page-title mt-3">{{ registering() ? 'Create your account' : 'Welcome back' }}</h1>
+        <p class="mt-3 text-muted">A quieter place to understand your spending.</p>
+        <form class="mt-8 space-y-4" (ngSubmit)="submit()">
           @if (registering()) {
             <label class="block text-sm font-medium">Name
               <input class="field mt-1" name="name" [(ngModel)]="name" required maxlength="120" autocomplete="name" />
@@ -25,12 +27,13 @@ import { errorMessage } from './core/errors';
           <label class="block text-sm font-medium">Password
             <input class="field mt-1" name="password" type="password" [(ngModel)]="password" required minlength="8" autocomplete="current-password" />
           </label>
-          @if (error()) { <p class="text-sm text-rose-700" role="alert">{{ error() }}</p> }
+          @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
           <button class="button w-full" type="submit" [disabled]="busy()">{{ busy() ? 'Please wait…' : registering() ? 'Create account' : 'Sign in' }}</button>
         </form>
-        <button class="mt-5 text-sm text-emerald-700 hover:underline" (click)="toggle()">
+        <button class="link-action mt-6 text-sm" (click)="toggle()">
           {{ registering() ? 'Already have an account? Sign in' : 'New here? Create an account' }}
         </button>
+        </div>
       </div>
     </div>
   `,

@@ -1,12 +1,12 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth';
-import { AuthPage } from './auth-page';
-import { Layout } from './layout';
-import { DashboardPage } from './dashboard-page';
-import { ExpensesPage } from './expenses-page';
-import { CategoriesPage } from './categories-page';
-import { BudgetsPage } from './budgets-page';
-import { NotificationsPage } from './notifications-page';
+import { AuthPage } from './features/auth/auth-page';
+import { Layout } from './shared/layout';
+import { DashboardPage } from './features/dashboard/dashboard-page';
+import { ExpensesPage } from './features/expenses/expenses-page';
+import { CategoriesPage } from './features/categories/categories-page';
+import { BudgetsPage } from './features/budgets/budgets-page';
+import { NotificationsPage } from './features/notifications/notifications-page';
 
 export const routes: Routes = [
   { path: 'login', component: AuthPage },

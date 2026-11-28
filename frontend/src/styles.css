@@ -1,16 +1,72 @@
 @import 'tailwindcss';
 
+:root {
+  color-scheme: light;
+  --canvas: #f7f5f0;
+  --surface: #fffefc;
+  --surface-muted: #f0ece5;
+  --ink: #2f2a25;
+  --ink-muted: #6b645b;
+  --line: #e4ded5;
+  --accent: #a64f34;
+  --accent-hover: #8f442e;
+  --accent-wash: #f5e8e1;
+  --warning: #98552e;
+  --danger: #9d3934;
+  --success: #476c55;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body { background: var(--canvas); color: var(--ink); }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+::selection { background: var(--accent-wash); color: var(--ink); }
+
 @layer components {
-  .card { @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm; }
-  .page-header { @apply flex flex-wrap items-end justify-between gap-4; }
-  .page-title { @apply mt-1 text-3xl font-bold tracking-tight; }
-  .eyebrow { @apply text-xs font-semibold uppercase tracking-wider text-emerald-700; }
-  .section-title { @apply text-lg font-semibold; }
-  .field { @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100; }
-  .button { @apply rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50; }
-  .button-secondary { @apply rounded-lg border border-slate-300 px-4 py-2 font-medium hover:bg-slate-50; }
-  .nav-link { @apply rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100; }
-  .nav-link.active { @apply bg-emerald-50 font-semibold text-emerald-800; }
-  .empty { @apply py-8 text-center text-sm text-slate-500; }
-  .error { @apply mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700; }
+  .app-shell { min-height: 100vh; background: var(--canvas); color: var(--ink); }
+  .app-rail { background: var(--surface); border-color: var(--line); }
+  .brand-name { font-family: Georgia, Cambria, "Times New Roman", serif; font-size: 1.55rem; letter-spacing: -0.04em; color: var(--ink); }
+  .brand-mark { display: inline-flex; width: 2.1rem; height: 2.1rem; align-items: center; justify-content: center; border-radius: 0.7rem; background: var(--accent-wash); color: var(--accent); font-family: Georgia, serif; font-size: 1.25rem; }
+  .card { border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); padding: 1.5rem; box-shadow: 0 2px 12px rgb(47 42 37 / 3%); }
+  .page-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+  .page-title { margin-top: .25rem; font-family: Georgia, Cambria, "Times New Roman", serif; font-size: clamp(2.25rem, 3vw, 2.75rem); font-weight: 400; letter-spacing: -0.045em; line-height: 1.12; }
+  .eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .section-title { font-family: Georgia, Cambria, "Times New Roman", serif; font-size: 1.4rem; font-weight: 400; letter-spacing: -.025em; line-height: 1.25; }
+  .field { display: block; width: 100%; min-height: 2.8rem; border: 1px solid var(--line); border-radius: .7rem; background: var(--surface); padding: .65rem .85rem; color: var(--ink); outline: none; transition: border-color .15s, box-shadow .15s; }
+  .field::placeholder { color: var(--ink-muted); opacity: .8; }
+  .field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+  .button, .button-secondary { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; border-radius: .7rem; padding: .65rem 1rem; font-size: .9rem; font-weight: 600; transition: background-color .15s, border-color .15s, color .15s; }
+  .button { background: var(--accent); color: white; }
+  .button:hover:not(:disabled) { background: var(--accent-hover); }
+  .button-secondary { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .button-secondary:hover:not(:disabled) { background: var(--surface-muted); }
+  .button:disabled, .button-secondary:disabled { opacity: .5; }
+  .nav-link { display: flex; min-height: 2.65rem; align-items: center; border-radius: .65rem; padding: .55rem .75rem; font-size: .9rem; color: var(--ink-muted); transition: background-color .15s, color .15s; }
+  .nav-link:hover { background: var(--surface-muted); color: var(--ink); }
+  .nav-link.active { background: var(--accent-wash); color: var(--accent-hover); font-weight: 700; }
+  .text-muted { color: var(--ink-muted); }
+  .border-soft { border-color: var(--line); }
+  .surface-muted { background: var(--surface-muted); }
+  .badge-unread { background: var(--accent-wash); color: var(--accent-hover); }
+  .empty { padding: 2rem 0; text-align: center; font-size: .9rem; color: var(--ink-muted); }
+  .error { margin-top: 1rem; border: 1px solid #ecd1cc; border-radius: .7rem; background: #fbefed; padding: .8rem; font-size: .9rem; color: var(--danger); }
+  .status-success { margin-top: 1rem; border: 1px solid #d8e5d9; border-radius: .7rem; background: #f0f6f0; padding: .8rem; font-size: .9rem; color: var(--success); }
+  .link-action { color: var(--accent-hover); font-weight: 600; }
+  .link-action:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .link-danger { color: var(--danger); font-weight: 600; }
+  .link-danger:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .summary-card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); padding: 1.75rem; }
+  .summary-card::after { content: ''; position: absolute; top: 0; right: 0; width: 8rem; height: 8rem; border-radius: 0 0 0 100%; background: var(--accent-wash); opacity: .55; pointer-events: none; }
+  .summary-value { margin-top: .5rem; font-family: Georgia, Cambria, "Times New Roman", serif; font-size: clamp(2.4rem, 4vw, 3.4rem); letter-spacing: -.055em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .trend-track, .progress-track { background: var(--surface-muted); }
+  .trend-bar, .progress-fill { background: var(--accent); }
+  .progress-warning { background: var(--warning); }
+  .progress-danger { background: var(--danger); }
+  .amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .button:focus-visible, .button-secondary:focus-visible, .nav-link:focus-visible, .link-action:focus-visible, .link-danger:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field, .button, .button-secondary, .nav-link { transition: none; }
 }
