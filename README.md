@@ -1,6 +1,18 @@
 # Expense Tracker
 
-An expense manager built with Spring Boot, Angular, PostgreSQL, and Kafka. You can create an account, track expenses by category, set monthly budgets, view a dashboard, and receive budget alerts.
+An expense manager where you can create an account, track expenses by category, set monthly budgets, view a dashboard, and receive budget alerts.
+
+## Tech stack
+
+| Part | Technology | Purpose |
+| --- | --- | --- |
+| Frontend | Angular 22, TypeScript 6, Tailwind CSS 4 | User interface |
+| Frontend tooling | Bun 1.4 | Install dependencies and run builds |
+| Backend | Java 25, Spring Boot 4.2, Maven | REST API and application logic |
+| Security | Spring Security, JWT | Sign in and protect user data |
+| Database | PostgreSQL 18, Spring Data JPA, Flyway | Store data and manage schema changes |
+| Messaging | Kafka 4.4 | Process budget alerts |
+| Local stack | Docker Compose | Run services |
 
 ## Quick start with Docker
 
