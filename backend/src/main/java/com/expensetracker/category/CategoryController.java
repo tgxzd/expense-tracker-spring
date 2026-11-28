@@ -1,5 +1,8 @@
 package com.expensetracker.category;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import com.expensetracker.common.CurrentUser;
 import com.expensetracker.user.User;
 import com.expensetracker.user.UserRepository;
@@ -16,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/v1/categories")
+@SecurityRequirement(name = "bearerAuth")
 public class CategoryController {
     private final CategoryRepository categories;
     private final UserRepository users;
@@ -24,7 +28,7 @@ public class CategoryController {
         this.users = users;
     }
 
-    public record CategoryRequest(@NotBlank @Size(max = 80) String name) {}
+    public record CategoryRequest(@Schema(example = "Groceries") @NotBlank @Size(max = 80) String name) {}
     public record CategoryView(Long id, String name) {
         public static CategoryView of(Category category) {
             return new CategoryView(category.getId(), category.getName());

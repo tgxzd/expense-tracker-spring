@@ -14,6 +14,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.http.HttpStatus;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -41,10 +43,11 @@ public class AuthController {
         this.tokens = tokens;
     }
 
-    public record RegisterRequest(@NotBlank @Size(max = 120) String name,
-                                  @NotBlank @Email @Size(max = 320) String email,
-                                  @NotBlank @Size(min = 8, max = 72) String password) {}
-    public record LoginRequest(@NotBlank String email, @NotBlank String password) {}
+    public record RegisterRequest(@Schema(example = "Aizad") @NotBlank @Size(max = 120) String name,
+                                  @Schema(example = "aizad@example.test") @NotBlank @Email @Size(max = 320) String email,
+                                  @Schema(example = "example-password-123") @NotBlank @Size(min = 8, max = 72) String password) {}
+    public record LoginRequest(@Schema(example = "aizad@example.test") @NotBlank String email,
+                               @Schema(example = "example-password-123") @NotBlank String password) {}
     public record UserView(Long id, String name, String email) {
         static UserView of(User user) { return new UserView(user.getId(), user.getName(), user.getEmail()); }
     }
@@ -74,6 +77,7 @@ public class AuthController {
     }
 
     @GetMapping("/users/me")
+    @SecurityRequirement(name = "bearerAuth")
     public UserView me(@AuthenticationPrincipal Jwt jwt) {
         User user = users.findById(CurrentUser.id(jwt))
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));

@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -11,15 +13,19 @@ import org.springframework.data.repository.query.Param;
 public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     Optional<Expense> findByIdAndUserId(Long id, Long userId);
 
-    @Query("select e from Expense e where e.user.id = :userId " +
+    @Query(value = "select e from Expense e where e.user.id = :userId " +
            "and (:categoryId is null or e.category.id = :categoryId) " +
            "and lower(e.description) like concat('%', lower(:query), '%') " +
            "and (:from is null or e.expenseDate >= :from) " +
-           "and (:to is null or e.expenseDate <= :to) " +
-           "order by e.expenseDate desc, e.id desc")
-    List<Expense> search(@Param("userId") Long userId, @Param("categoryId") Long categoryId,
+           "and (:to is null or e.expenseDate <= :to)",
+           countQuery = "select count(e) from Expense e where e.user.id = :userId " +
+           "and (:categoryId is null or e.category.id = :categoryId) " +
+           "and lower(e.description) like concat('%', lower(:query), '%') " +
+           "and (:from is null or e.expenseDate >= :from) " +
+           "and (:to is null or e.expenseDate <= :to)")
+    Page<Expense> search(@Param("userId") Long userId, @Param("categoryId") Long categoryId,
                          @Param("query") String query,
-                         @Param("from") LocalDate from, @Param("to") LocalDate to);
+                         @Param("from") LocalDate from, @Param("to") LocalDate to, Pageable pageable);
 
     @Query("select coalesce(sum(e.amount), 0) from Expense e where e.user.id = :userId " +
            "and e.expenseDate >= :from and e.expenseDate < :until " +
@@ -33,5 +39,6 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     List<Object[]> totalsByCategory(@Param("userId") Long userId, @Param("from") LocalDate from,
                                     @Param("until") LocalDate until);
 
-    List<Expense> findTop5ByUserIdOrderByExpenseDateDescIdDesc(Long userId);
+    List<Expense> findTop5ByUserIdAndExpenseDateGreaterThanEqualAndExpenseDateLessThanOrderByExpenseDateDescIdDesc(
+        Long userId, LocalDate from, LocalDate until);
 }
