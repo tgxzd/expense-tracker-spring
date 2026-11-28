@@ -6,6 +6,21 @@ Personal expense manager built with Spring Boot 4, Angular 22, PostgreSQL 18, an
 
 Requires Java 25, Node 26, Bun 1.4, and Docker Compose. Copy `.env.example` to `.env`, choose a local database password, and generate a random `APP_JWT_SECRET` of at least 32 characters. `.env` is ignored by Git.
 
+For the full Docker stack, use the root helper script:
+
+```bash
+./dev.sh up       # start all four services
+./dev.sh status   # inspect containers and ports
+./dev.sh check    # check the frontend and backend over HTTP
+./dev.sh logs backend
+./dev.sh rebuild  # rebuild after code changes
+./dev.sh down     # stop containers; keep database data
+```
+
+The script defaults to host ports 14200 for the frontend and 18081 for the backend to avoid the local development ports already in use. Override them for one command, for example `BACKEND_PORT=8080 FRONTEND_PORT=4200 ./dev.sh up`, when those ports are free. The database remains on host port 5433.
+
+For editing Spring and Angular locally while Docker runs only PostgreSQL and Kafka:
+
 ```bash
 docker compose up -d --wait postgres kafka
 ```
