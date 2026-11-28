@@ -3,6 +3,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from './core/api';
 import { Budget, Category } from './core/models';
+import { errorMessage } from './core/errors';
 
 @Component({
   imports: [CurrencyPipe, DatePipe, DecimalPipe, FormsModule],
@@ -64,7 +65,7 @@ export class BudgetsPage implements OnInit {
     const request = this.editingId === null ? this.api.createBudget(body) : this.api.updateBudget(this.editingId, body);
     request.subscribe({
       next: () => { this.busy.set(false); this.error.set(''); this.reset(); this.load(); },
-      error: err => { this.busy.set(false); this.error.set(err.error?.message || 'Could not save budget.'); },
+      error: err => { this.busy.set(false); this.error.set(errorMessage(err, 'Could not save budget.')); },
     });
   }
   edit(budget: Budget) {

@@ -3,6 +3,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from './core/api';
 import { Category, Expense } from './core/models';
+import { errorMessage } from './core/errors';
 
 @Component({
   imports: [CurrencyPipe, DatePipe, FormsModule],
@@ -93,7 +94,7 @@ export class ExpensesPage implements OnInit {
     const request = this.editingId === null ? this.api.createExpense(body) : this.api.updateExpense(this.editingId, body);
     request.subscribe({
       next: () => { this.busy.set(false); this.error.set(''); this.reset(); this.load(); },
-      error: err => { this.busy.set(false); this.error.set(err.error?.message || 'Could not save expense.'); },
+      error: err => { this.busy.set(false); this.error.set(errorMessage(err, 'Could not save expense.')); },
     });
   }
   edit(expense: Expense) {

@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from './core/api';
 import { Category } from './core/models';
+import { errorMessage } from './core/errors';
 
 @Component({
   imports: [FormsModule],
@@ -36,7 +37,7 @@ export class CategoriesPage implements OnInit {
     this.busy.set(true);
     this.api.createCategory(this.name).subscribe({
       next: () => { this.name = ''; this.busy.set(false); this.error.set(''); this.load(); },
-      error: err => { this.busy.set(false); this.error.set(err.error?.message || 'Could not add category.'); },
+      error: err => { this.busy.set(false); this.error.set(errorMessage(err, 'Could not add category.')); },
     });
   }
 }

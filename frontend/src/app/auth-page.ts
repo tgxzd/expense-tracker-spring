@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Api } from './core/api';
 import { Auth } from './core/auth';
+import { errorMessage } from './core/errors';
 
 @Component({
   imports: [FormsModule],
@@ -54,7 +55,7 @@ export class AuthPage {
       : this.api.login({ email: this.email, password: this.password });
     request.subscribe({
       next: response => { this.auth.accept(response); this.router.navigateByUrl('/'); },
-      error: err => { this.busy.set(false); this.error.set(err.error?.message || 'Could not sign in. Please try again.'); },
+      error: err => { this.busy.set(false); this.error.set(errorMessage(err, 'Could not sign in. Please try again.')); },
     });
   }
 }
